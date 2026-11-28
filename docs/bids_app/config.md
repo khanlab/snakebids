@@ -170,6 +170,51 @@ parse_args:
 
 When CLI parameters are used to collect paths, `type` should be set to [`Path`](#pathlib.Path) (or [`pathlib.Path`](#pathlib.Path)). These arguments will still be serialized as strings (since yaml doesn't have a path type), but snakebids will automatically resolve all arguments into absolute paths. This is important to prevent issues with snakebids and relative paths.
 
+(parse-args-groups)=
+#### Grouping arguments
+
+Two additional keys may be added to each argument to organize the CLI. These keys are used by snakebids and are not passed on to `add_argument()`:
+
+`group`
+: The title of an [argument group](#argparse.ArgumentParser.add_argument_group). Arguments sharing a `group` are listed together under that title in the `--help` output. Groups are created the first time they are referenced. If the title matches a group created by snakebids or another plugin (e.g. `BIDS FILTERS`), the argument is added to that existing group.
+
+`mutually_exclusive`
+: A label for a [mutually exclusive group](#argparse.ArgumentParser.add_mutually_exclusive_group). Arguments in the same `group` with the same `mutually_exclusive` label cannot be given together on the command line. Arguments without a `group` can also be made mutually exclusive.
+
+```yaml
+parse_args:
+  --template:
+    help: Template to register to
+    default: MNI152NLin2009cAsym
+    group: REGISTRATION
+  --fast-reg:
+    help: Use a fast, low-accuracy registration
+    action: store_true
+    group: REGISTRATION
+    mutually_exclusive: reg-speed
+  --slow-reg:
+    help: Use a slow, high-accuracy registration
+    action: store_true
+    group: REGISTRATION
+    mutually_exclusive: reg-speed
+  --smoothing-fwhm:
+    help: Smoothing kernel size, in mm
+    type: float
+    group: PREPROCESSING
+```
+
+Arguments without a `group` are listed under the default `options` heading. Grouping only changes how the `--help` output is organized. Argument values are still added to the config under their usual names.
+
+### `parse_args_groups`
+
+An optional mapping from [argument group](#parse-args-groups) titles to descriptions, which are shown under each group title in the `--help` output. Use `null` for a group that needs no description. Groups listed here are created in the order given, which sets their order in the `--help` output; any other groups follow in the order they are first used in `parse_args`.
+
+```yaml
+parse_args_groups:
+  REGISTRATION: Options controlling registration to the template
+  PREPROCESSING: null
+```
+
 
 ### `debug`
 
